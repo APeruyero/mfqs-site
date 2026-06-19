@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MFQS – Field Quality Representatives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;900&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Barlow', sans-serif; color: #1a1a1a; background: #fff; overflow-x: hidden; }
+
+:root {
+  --blue: #0066CC;
+  --red: #CC0000;
+  --dark: #1a1a1a;
+  --dark2: #222222;
+  --green: #0d3b2e;
+  --gold: #C8922A;
+  --light: #f4f4f4;
+}
+
+/* ANIMATIONS */
+.fade-in { opacity: 0; transform: translateY(32px); transition: opacity 0.75s ease, transform 0.75s ease; }
+.fade-in.visible { opacity: 1; transform: translateY(0); }
+.fade-in:nth-child(2) { transition-delay: 0.1s; }
+.fade-in:nth-child(3) { transition-delay: 0.2s; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; width: 100%; z-index: 1000;
+  background: rgba(13, 59, 46, 0.97); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6%; height: 68px;
+  border-bottom: 2px solid var(--gold);
+}
+.nav-logo { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+.nav-logo-text { color: #fff; font-weight: 700; font-size: 1rem; line-height: 1.25; }
+.nav-logo-text small { color: rgba(200,146,42,0.85); font-size: 0.7rem; font-weight: 400; letter-spacing: 1.5px; text-transform: uppercase; display: block; }
+.nav-links { display: flex; gap: 30px; list-style: none; }
+.nav-links a {
+  color: rgba(255,255,255,0.8); text-decoration: none; font-weight: 600;
+  font-size: 0.88rem; letter-spacing: 0.5px; text-transform: uppercase;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--gold); }
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 6px; }
+.hamburger span { display: block; width: 24px; height: 2px; background: #fff; border-radius: 2px; transition: all 0.3s; }
+.mobile-menu {
+  display: none; position: absolute; top: 68px; left: 0; width: 100%;
+  background: var(--green); padding: 10px 6% 20px; border-top: 1px solid rgba(200,146,42,0.3);
+}
+.mobile-menu.open { display: block; }
+.mobile-menu a { display: block; color: rgba(255,255,255,0.85); text-decoration: none; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.08); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.5px; }
+
+/* REUSABLE */
+.section-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+.section-title { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2.4rem, 5vw, 3.8rem); font-weight: 900; text-transform: uppercase; line-height: 1.0; margin-bottom: 18px; }
+.divider { width: 50px; height: 4px; background: linear-gradient(90deg, var(--blue), var(--red)); margin-bottom: 36px; }
+.divider.center { margin-left: auto; margin-right: auto; }
+.btn { display: inline-block; padding: 15px 44px; font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 1.5px; text-transform: uppercase; text-decoration: none; cursor: pointer; border: none; border-radius: 1px; transition: all 0.3s; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #0055aa; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,102,204,0.45); }
+
+/* HERO */
+#hero {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+  background: linear-gradient(145deg, #080e14 0%, #0d1520 50%, #111 100%);
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1920&q=80');
+  background-size: cover; background-position: center 40%;
+  opacity: 0.12;
+}
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.6)); }
+.hero-content { position: relative; text-align: center; padding: 0 5%; max-width: 950px; }
+.hero-badge {
+  display: inline-block; background: var(--gold); color: #000;
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 3px; padding: 7px 20px;
+  text-transform: uppercase; margin-bottom: 28px;
+}
+.hero-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 900; color: #fff; line-height: 0.95;
+  text-transform: uppercase; letter-spacing: -1px; margin-bottom: 10px;
+}
+.hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.35rem); color: rgba(255,255,255,0.6);
+  font-weight: 400; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 44px;
+}
+.hero-bar { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 44px; }
+.hero-bar-line { flex: 1; max-width: 80px; height: 2px; background: rgba(255,255,255,0.15); }
+.hero-bar-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+
+/* ABOUT */
+#about { padding: 110px 6%; background: #fff; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; max-width: 1200px; margin: 0 auto; }
+.about-img-wrap { position: relative; }
+.about-img { width: 100%; height: 450px; object-fit: cover; display: block; }
+.about-img-accent { position: absolute; bottom: -16px; left: -16px; width: 80px; height: 80px; background: var(--blue); z-index: -1; }
+p.about-p { font-size: 1.05rem; line-height: 1.85; color: #4a4a4a; margin-bottom: 18px; }
+.stat-row { display: flex; gap: 36px; margin-top: 32px; padding-top: 28px; border-top: 1px solid #eee; }
+.stat-num { font-family: 'Barlow Condensed', sans-serif; font-size: 3rem; font-weight: 900; color: var(--red); line-height: 1; }
+.stat-lbl { font-size: 0.78rem; color: #888; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+
+/* CARS */
+#cars { padding: 110px 6%; background: var(--light); }
+.cars-header { text-align: center; margin-bottom: 56px; }
+.cars-subtitle { font-size: 1rem; color: #666; max-width: 720px; margin: 0 auto; line-height: 1.75; }
+.cars-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1150px; margin: 0 auto; }
+.car-card { background: #fff; overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.08); transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.car-card:hover { transform: translateY(-8px); box-shadow: 0 16px 48px rgba(0,0,0,0.16); }
+.car-img-wrap { position: relative; overflow: hidden; }
+.car-img { width: 100%; height: 230px; object-fit: cover; display: block; transition: transform 0.5s ease; }
+.car-card:hover .car-img { transform: scale(1.04); }
+.car-platform { position: absolute; top: 14px; left: 14px; background: var(--dark); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; padding: 5px 12px; }
+.car-body { padding: 22px 24px 26px; }
+.car-body h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 2.4rem; font-weight: 900; color: var(--dark); line-height: 1; }
+.car-body p { font-size: 0.88rem; color: #888; margin-top: 4px; font-weight: 600; letter-spacing: 0.5px; }
+.car-line { width: 36px; height: 3px; background: var(--blue); margin-top: 12px; }
+
+/* SERVICES */
+#services { padding: 110px 6%; background: var(--dark2); }
+#services .section-label { color: var(--gold); }
+#services .section-title { color: #fff; }
+.svc-header { max-width: 1100px; margin: 0 auto 48px; }
+.services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; max-width: 1100px; margin: 0 auto; }
+.svc-card { background: #2a2a2a; padding: 52px 44px; transition: background 0.3s; position: relative; overflow: hidden; }
+.svc-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--red); transform: scaleY(0); transition: transform 0.3s; transform-origin: bottom; }
+.svc-card:hover::before { transform: scaleY(1); }
+.svc-card:hover { background: #2f2f2f; }
+.svc-icon { font-size: 2.6rem; margin-bottom: 22px; display: block; }
+.svc-card h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.7rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+.svc-card p { color: rgba(255,255,255,0.6); font-size: 0.95rem; line-height: 1.75; }
+.svc-tag { display: inline-block; margin-top: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+
+/* EXPERIENCE */
+#experience { padding: 110px 6%; background: #fff; }
+.exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; max-width: 1200px; margin: 0 auto; }
+.checklist { list-style: none; margin-top: 8px; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 18px;
+  padding: 20px 0; border-bottom: 1px solid #ebebeb;
+  font-size: 1.05rem; font-weight: 600; color: #333; line-height: 1.4;
+}
+.checklist li .ck { color: var(--red); font-size: 1.2rem; font-weight: 900; line-height: 1.2; flex-shrink: 0; }
+.checklist li span small { display: block; font-size: 0.82rem; font-weight: 400; color: #888; margin-top: 3px; }
+.exp-img-wrap { position: relative; }
+.exp-img { width: 100%; height: 500px; object-fit: cover; display: block; }
+.exp-badge {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: rgba(10,10,10,0.88); backdrop-filter: blur(4px);
+  padding: 30px 36px; display: flex; gap: 0; justify-content: center;
+}
+.exp-stat { text-align: center; padding: 0 36px; }
+.exp-stat + .exp-stat { border-left: 1px solid rgba(255,255,255,0.15); }
+.exp-num { font-family: 'Barlow Condensed', sans-serif; font-size: 3.2rem; font-weight: 900; color: var(--red); line-height: 1; }
+.exp-lbl { font-size: 0.75rem; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 2.5px; font-weight: 700; margin-top: 4px; }
+
+/* CLIENTS */
+#clients { padding: 110px 6%; background: var(--dark); text-align: center; }
+#clients .section-label { color: var(--gold); }
+#clients .section-title { color: #fff; }
+.clients-header { margin-bottom: 52px; }
+.clients-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; max-width: 1050px; margin: 0 auto; }
+.client-card { background: #252525; padding: 44px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; transition: background 0.3s; cursor: default; }
+.client-card:hover { background: #2e2e2e; }
+.client-icon { font-size: 1.5rem; margin-bottom: 6px; opacity: 0.7; }
+.client-name { font-family: 'Barlow Condensed', sans-serif; font-size: 1.55rem; font-weight: 700; color: #fff; text-transform: uppercase; letter-spacing: 0.5px; }
+.client-sector { font-size: 0.72rem; color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 2px; font-weight: 600; }
+
+/* CONTACT */
+#contact {
+  padding: 120px 6%;
+  background: linear-gradient(135deg, var(--blue) 0%, #004db3 35%, #990000 70%, var(--red) 100%);
+  text-align: center; position: relative; overflow: hidden;
+}
+#contact::before {
+  content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+#contact .section-label { color: rgba(255,255,255,0.6); position: relative; }
+#contact .section-title { color: #fff; position: relative; font-size: clamp(3rem, 7vw, 6rem); }
+.contact-divider { width: 60px; height: 3px; background: rgba(255,255,255,0.35); margin: 20px auto 50px; }
+.contact-cards { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; position: relative; }
+.contact-card { background: rgba(255,255,255,0.12); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.2); padding: 30px 40px; min-width: 240px; }
+.contact-card-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 10px; }
+.contact-card a { display: block; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.05rem; margin-top: 4px; transition: opacity 0.2s; }
+.contact-card a:hover { opacity: 0.8; text-decoration: underline; }
+.contact-cta { margin-top: 52px; position: relative; }
+.btn-ghost { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.5); }
+.btn-ghost:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
+
+/* FOOTER */
+footer { background: #080808; padding: 22px 6%; text-align: center; }
+footer p { color: rgba(255,255,255,0.28); font-size: 0.8rem; letter-spacing: 0.5px; }
+
+/* RESPONSIVE */
+@media (max-width: 960px) {
+  .about-grid, .exp-grid { grid-template-columns: 1fr; }
+  .cars-grid { grid-template-columns: 1fr; max-width: 480px; }
+  .clients-grid { grid-template-columns: 1fr 1fr; }
+  .services-grid { grid-template-columns: 1fr; }
+  .about-img { height: 340px; }
+  .exp-img { height: 380px; }
+}
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  nav { padding: 0 5%; }
+  #about, #cars, #services, #experience, #clients, #contact { padding: 80px 5%; }
+  .clients-grid { grid-template-columns: 1fr; }
+  .stat-row { gap: 24px; }
+  .cars-grid { max-width: 100%; }
+  .exp-badge { padding: 20px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVIGATION ═══ -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 90" width="44" height="44" aria-label="MFQS Logo">
+      <rect width="90" height="90" rx="3" fill="#0d3b2e"/>
+      <text x="45" y="50" font-family="'Barlow Condensed','Arial Black',sans-serif" font-size="34" font-weight="900" fill="white" text-anchor="middle" dominant-baseline="middle" letter-spacing="-1">MFQS</text>
+      <polygon points="61,32 70,32 66,50 57,50" fill="#C8922A" opacity="0.88"/>
+      <text x="45" y="70" font-family="'Barlow',Arial,sans-serif" font-size="7" font-weight="600" fill="#C8922A" text-anchor="middle" letter-spacing="1.8">YOUR QUALITY PARTNER</text>
+    </svg>
+    <div class="nav-logo-text">
+      MF Services
+      <small>Field Quality Representatives</small>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#cars">The Cars</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#clients">Clients</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#about" onclick="closeMobile()">About</a>
+    <a href="#cars" onclick="closeMobile()">The Cars</a>
+    <a href="#services" onclick="closeMobile()">Services</a>
+    <a href="#experience" onclick="closeMobile()">Experience</a>
+    <a href="#clients" onclick="closeMobile()">Clients</a>
+    <a href="#contact" onclick="closeMobile()">Contact</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content fade-in">
+    <div class="hero-badge">BMW San Luis Potosí Assembly Plant</div>
+    <h1 class="hero-title">Field Quality<br>Representatives</h1>
+    <div class="hero-bar">
+      <div class="hero-bar-line"></div>
+      <div class="hero-bar-dot"></div>
+      <div class="hero-bar-line"></div>
+    </div>
+    <p class="hero-subtitle">MF Services &mdash; Your Trusted Quality Partner</p>
+    <a href="#contact" class="btn btn-primary">Get in Touch</a>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="about-grid">
+    <div class="fade-in about-img-wrap">
+      <img class="about-img"
+        src="https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?w=800&q=80"
+        alt="Assembly line workers performing quality inspection"
+        onerror="this.style.background='#d5d5d5';this.src=''">
+      <div class="about-img-accent"></div>
+    </div>
+    <div class="fade-in">
+      <p class="section-label">Who We Are</p>
+      <h2 class="section-title">About Us</h2>
+      <div class="divider"></div>
+      <p class="about-p">Since 2018, our team has been working at the BMW SLP complex in the assembly area hand in hand with the quality department to assure that the parts for the assembly are in perfect condition.</p>
+      <p class="about-p">We operate directly on the production floor, providing real-time quality control, rapid dispute resolution, and continuous support to ensure zero-defect delivery to the assembly line.</p>
+      <div class="stat-row">
+        <div>
+          <div class="stat-num">7+</div>
+          <div class="stat-lbl">Years Active</div>
+        </div>
+        <div>
+          <div class="stat-num">5+</div>
+          <div class="stat-lbl">Customers</div>
+        </div>
+        <div>
+          <div class="stat-num">3</div>
+          <div class="stat-lbl">Platforms</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ THE CARS ═══ -->
+<section id="cars">
+  <div class="cars-header fade-in">
+    <p class="section-label">BMW Assembly — San Luis Potosí</p>
+    <h2 class="section-title">The Cars</h2>
+    <div class="divider center"></div>
+    <p class="cars-subtitle">At the BMW assembly plant in San Luis Potosí, three different vehicle platforms are produced, each with multiple trim levels. We have been involved since the launch of each platform, working with various vehicle components.</p>
+  </div>
+  <div class="cars-grid">
+    <div class="car-card fade-in">
+      <div class="car-img-wrap">
+        <img class="car-img" src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=700&q=80" alt="BMW G20 3 Series">
+        <span class="car-platform">Sedan Platform</span>
+      </div>
+      <div class="car-body">
+        <h3>G20</h3>
+        <p>BMW 3 Series</p>
+        <div class="car-line"></div>
+      </div>
+    </div>
+    <div class="car-card fade-in">
+      <div class="car-img-wrap">
+        <img class="car-img" src="https://images.unsplash.com/photo-1617814076668-8dfc6fe159ed?w=700&q=80" alt="BMW G42 2 Series Coupe" onerror="this.src='https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=700&q=80'">
+        <span class="car-platform">Coupé Platform</span>
+      </div>
+      <div class="car-body">
+        <h3>G42</h3>
+        <p>BMW 2 Series Coupé</p>
+        <div class="car-line"></div>
+      </div>
+    </div>
+    <div class="car-card fade-in">
+      <div class="car-img-wrap">
+        <img class="car-img" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700&q=80" alt="BMW G87 M2">
+        <span class="car-platform">M Performance</span>
+      </div>
+      <div class="car-body">
+        <h3>G87</h3>
+        <p>BMW M2</p>
+        <div class="car-line"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SERVICES ═══ -->
+<section id="services">
+  <div class="svc-header fade-in">
+    <p class="section-label">What We Do</p>
+    <h2 class="section-title">Services</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="services-grid">
+    <div class="svc-card fade-in">
+      <span class="svc-icon">🔍</span>
+      <h3>Field Quality Rep</h3>
+      <p>Dispute issues, negotiate claims and PPMS directly at the assembly plant — representing supplier interests with precision and technical authority.</p>
+      <span class="svc-tag">Claims &amp; PPMS</span>
+    </div>
+    <div class="svc-card fade-in">
+      <span class="svc-icon">🛡️</span>
+      <h3>Inspection &amp; Sorting</h3>
+      <p>Detect and prevent suspect parts from entering the assembly line. Systematic inspection processes that protect production integrity at every step.</p>
+      <span class="svc-tag">Zero-Defect Delivery</span>
+    </div>
+    <div class="svc-card fade-in">
+      <span class="svc-icon">🔧</span>
+      <h3>Reworking</h3>
+      <p>From removing dust to full reassembly — rework parts on-site to eliminate scrap, reduce further claims, and keep the line running without interruption.</p>
+      <span class="svc-tag">On-Site Rework</span>
+    </div>
+    <div class="svc-card fade-in">
+      <span class="svc-icon">⏱️</span>
+      <h3>24/7 Support</h3>
+      <p>Available full time for customer needs. Production never stops — neither do we. Round-the-clock availability for critical quality responses.</p>
+      <span class="svc-tag">Always Available</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EXPERIENCE ═══ -->
+<section id="experience">
+  <div class="exp-grid">
+    <div class="fade-in">
+      <p class="section-label">Scope of Work</p>
+      <h2 class="section-title">Our Experience</h2>
+      <div class="divider"></div>
+      <ul class="checklist">
+        <li>
+          <span class="ck">✓</span>
+          <span>Interiors <small>Plastics, cloth, screens, sound system</small></span>
+        </li>
+        <li>
+          <span class="ck">✓</span>
+          <span>Front End <small>Ventilation, A/C, dampers</small></span>
+        </li>
+        <li>
+          <span class="ck">✓</span>
+          <span>Rear End <small>Carpets, decorative trims</small></span>
+        </li>
+        <li>
+          <span class="ck">✓</span>
+          <span>Suspension Springs <small>Component inspection &amp; rework</small></span>
+        </li>
+      </ul>
+    </div>
+    <div class="exp-img-wrap fade-in">
+      <img class="exp-img"
+        src="https://images.unsplash.com/photo-1617814076447-bf63c71fa3c1?w=800&q=80"
+        alt="Premium automotive interior quality control"
+        onerror="this.src='https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80'">
+      <div class="exp-badge">
+        <div class="exp-stat">
+          <div class="exp-num">5+</div>
+          <div class="exp-lbl">Customers</div>
+        </div>
+        <div class="exp-stat">
+          <div class="exp-num">7+</div>
+          <div class="exp-lbl">Years</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CLIENTS ═══ -->
+<section id="clients">
+  <div class="clients-header fade-in">
+    <p class="section-label">Who We've Worked With</p>
+    <h2 class="section-title">Former &amp; Current<br>Customers</h2>
+    <div class="divider center"></div>
+  </div>
+  <div class="clients-grid">
+    <div class="client-card fade-in">
+      <div class="client-icon">🏭</div>
+      <div class="client-name">Röchling</div>
+      <div class="client-sector">Automotive Plastics</div>
+    </div>
+    <div class="client-card fade-in">
+      <div class="client-icon">⚙️</div>
+      <div class="client-name">Stabilus</div>
+      <div class="client-sector">Motion Control</div>
+    </div>
+    <div class="client-card fade-in">
+      <div class="client-icon">🏭</div>
+      <div class="client-name">Novares</div>
+      <div class="client-sector">Plastic Solutions</div>
+    </div>
+    <div class="client-card fade-in">
+      <div class="client-icon">🔊</div>
+      <div class="client-name">Harman</div>
+      <div class="client-sector">Connected Technologies</div>
+    </div>
+    <div class="client-card fade-in">
+      <div class="client-icon">🚗</div>
+      <div class="client-name">GKN Automotive</div>
+      <div class="client-sector">Driveline Systems</div>
+    </div>
+    <div class="client-card fade-in">
+      <div class="client-icon">💧</div>
+      <div class="client-name">TI Fluid Systems</div>
+      <div class="client-sector">Fluid Storage &amp; Delivery</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact">
+  <p class="section-label">Let's Work Together</p>
+  <h2 class="section-title fade-in">Contact Us</h2>
+  <div class="contact-divider"></div>
+  <div class="contact-cards fade-in">
+    <div class="contact-card">
+      <div class="contact-card-label">Email</div>
+      <a href="mailto:Qrep.josemanzo@gmail.com">Qrep.josemanzo@gmail.com</a>
+    </div>
+    <div class="contact-card">
+      <div class="contact-card-label">Phone</div>
+      <a href="tel:+524443220207">444-322-0207</a>
+      <a href="tel:+526623162359">662-316-2359</a>
+    </div>
+  </div>
+  <div class="contact-cta fade-in">
+    <a href="mailto:Qrep.josemanzo@gmail.com" class="btn btn-ghost">Send Us an Email</a>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <p>&copy; 2025 MF Services – Field Quality Representatives &nbsp;|&nbsp; BMW San Luis Potosí Assembly Plant</p>
+</footer>
+
+<script>
+  /* Scroll fade-in */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -48px 0px' });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  /* Mobile menu */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    const open = mobileMenu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open);
+  });
+  function closeMobile() { mobileMenu.classList.remove('open'); }
+
+  /* Close mobile menu on outside click */
+  document.addEventListener('click', (e) => {
+    if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
+      mobileMenu.classList.remove('open');
+    }
+  });
+
+  /* Nav background on scroll */
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.boxShadow = window.scrollY > 20 ? '0 2px 20px rgba(0,0,0,0.4)' : 'none';
+  }, { passive: true });
+</script>
+</body>
+</html>
